@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSV/JSON Diff Checker — Developer Tool for CSV & JSON</title>
+  <meta name="description" content="Free browser-based CSV/JSON diff checker for developers. Compare CSV or JSON data, spot differences instantly. No upload, no tracking, pure frontend.">
+  <meta name="keywords" content="csv to json converter, json to csv converter, etsy listing seo, amazon fba calculator, shopify profit calculator, csv/json tools, developer tools, etsy sellers, csv/json diff checker">
+  <meta name="author" content="CSV/JSON Tools">
+  <meta property="og:title" content="CSV/JSON Diff Checker — instant diff for developers">
+  <meta property="og:description" content="Compare CSV or JSON data in your browser. No server, no upload. Fast diff for developer workflows.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.csvjsontools.dev/diff-checker">
+  <meta property="og:site_name" content="CSV/JSON Tools">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+      padding: 1.25rem;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+      padding: 1.5rem 1.25rem 2rem;
+    }
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+      background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .subhead {
+      font-size: 1.05rem;
+      color: #475569;
+      margin-bottom: 1.5rem;
+      border-left: 4px solid #3b82f6;
+      padding-left: 0.75rem;
+    }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    .editor-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 1rem 1rem 1.2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      transition: border 0.15s;
+    }
+    .editor-card:focus-within {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .card-header label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+    textarea {
+      width: 100%;
+      min-height: 240px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 0.75rem 0.9rem;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+      font-size: 0.8rem;
+      background: #f9fafb;
+      resize: vertical;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      background: white;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.25rem 0 1rem;
+    }
+    .btn {
+      background: #0f172a;
+      border: none;
+      color: white;
+      font-weight: 500;
+      padding: 0.6rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.15s, transform 0.1s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .btn:hover {
+      background: #1e293b;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn-outline {
+      background: white;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      box-shadow: none;
+    }
+    .btn-outline:hover {
+      background: #f1f5f9;
+    }
+    .btn-sm {
+      padding: 0.35rem 0.9rem;
+      font-size: 0.8rem;
+    }
+    .diff-output {
+      margin-top: 1.5rem;
+      border-top: 2px dashed #e2e8f0;
+      padding-top: 1.25rem;
+    }
+    .diff-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    .diff-stats {
+      background: #f1f5f9;
+      border-radius: 30px;
+      padding: 0.3rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #334155;
+    }
+    .diff-view {
+      background: #0b1120;
+      color: #e2e8f0;
+      border-radius: 18px;
+      padding: 1rem;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 320px;
+      overflow-y: auto;
+      border: 1px solid #1e293b;
+    }
+    .diff-line {
+      display: block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      margin: 2px 0;
+    }
+    .diff-added {
+      background: rgba(34, 197, 94, 0.2);
+      color: #bbf7d0;
+    }
+    .diff-removed {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fecaca;
+    }
+    .diff-unchanged {
+      color: #94a3b8;
+    }
+    .placeholder-ad {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      border-radius: 16px;
+      padding: 0.9rem 1.2rem;
+      margin: 1.5rem 0 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.9rem;
+    }
+    .ad-label {
+      font-weight: 700;
+      color: #854d0e;
+      background: #fef08a;
+      padding: 0.2rem 0.8rem;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+    }
+    .ad-text {
+      color: #713f12;
+      font-weight: 500;
+    }
+    .resource-section {
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 1.2rem 1.2rem;
+      margin: 1.8rem 0 1rem;
+      border: 1px solid #e2e8f0;
+    }
+    .resource-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .resource-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      background: white;
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+      border: 1px solid #e2e8f0;
+    }
+    .resource-item a {
+      color: #1e40af;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .resource-item a:hover {
+      text-decoration: underline;
+    }
+    .privacy-note {
+      margin-top: 1.5rem;
+      font-size: 0.75rem;
+      color: #64748b;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .privacy-note i {
+      font-style: normal;
+      background: #e2e8f0;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+    }
+    @media (max-width: 720px) {
+      .tool-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .container {
+        padding: 1rem;
+      }
+      h1 {
+        font-size: 1.6rem;
+      }
+    }
+    .sample-btn {
+      cursor: pointer;
+      font-size: 0.7rem;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 0.2rem 0.7rem;
+      border-radius: 30px;
+      color: #334155;
+      transition: background 0.1s;
+    }
+    .sample-btn:hover {
+      background: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>CSV/JSON Diff Checker</h1>
+    <div class="subhead">Compare CSV or JSON data instantly · pure frontend · no upload</div>
+  </header>
+
+  <!-- MAIN TOOL -->
+  <div class="tool-grid">
+    <!-- left side: CSV/JSON input A -->
+    <div class="editor-card">
+      <div class="card-header">
+        <label>📄 Data A <span class="badge">CSV or JSON</span></label>
+        <span class="sample-btn" id="sampleAbtn">📋 sample A</span>
+      </div>
+      <textarea id="inputA" placeholder='Paste CSV or JSON here...' spellcheck="false">{"products":[{"id":1,"title":"Etsy SEO guide","price":9.99},{"id":2,"title":"Amazon FBA calc","price":4.99}]}</textarea>
+    </div>
+    <!-- right side: CSV/JSON input B -->
+    <div class="editor-card">
+      <div class="card-header">
+        <label>📄 Data B <span class="badge">CSV or JSON</span></label>
+        <span class="sample-btn" id="sampleBbtn">📋 sample B</span>
+      </div>
+      <textarea id="inputB" placeholder='Paste CSV or JSON here...' spellcheck="false">{"products":[{"id":1,"title":"Etsy SEO guide","price":12.99},{"id":2,"title":"Amazon FBA calc","price":4.99},{"id":3,"title":"Shopify profit calculator","price":0}]}</textarea>
+    </div>
+  </div>
+
+  <!-- controls -->
+  <div class="controls">
+    <button class="btn" id="diffBtn">🔍 Compare & Diff</button>
+    <button class="btn btn-outline btn-sm" id="swapBtn">⇄ Swap A/B</button>
+    <button class="btn btn-outline btn-sm" id="clearBtn">Clear all</button>
+    <span style="flex:1"></span>
+    <span class="diff-stats" id="statsLabel">ready</span>
+  </div>
+
+  <!-- diff output -->
+  <div class="diff-output" id="diffOutputArea">
+    <div class="diff-header">
+      <span style="font-weight:600;">Diff result</span>
+      <span style="font-size:0.75rem; color:#64748b;">added / removed / unchanged</span>
+    </div>
+    <div class="diff-view" id="diffView">Press "Compare & Diff" to see differences.</div>
+  </div>
+
+  <!-- AD PLACEHOLDER (visible) -->
+  <div class="placeholder-ad">
+    <span class="ad-label">SPONSOR</span>
+    <span class="ad-text">📊 Amazon FBA Calculator & Shopify Profit — <strong>Try the free tools</strong> →</span>
+    <span style="background:white; padding:0.2rem 1rem; border-radius:30px; font-size:0.8rem; border:1px solid #d9c453;">affiliate.placeholder</span>
+  </div>
+
+  <!-- AFFILIATE / RESOURCE PLACEHOLDER -->
+  <div class="resource-section">
+    <div style="font-weight:600; margin-bottom:0.7rem;">🛠️ Developer & seller resources</div>
+    <div class="resource-grid">
+      <div class="resource-item">📦 <a href="#">CSV to JSON converter</a></div>
+      <div class="resource-item">🔄 <a href="#">JSON to CSV converter</a></div>
+      <div class="resource-item">🏷️ <a href="#">Etsy listing SEO</a></div>
+      <div class="resource-item">📈 <a href="#">Amazon FBA calculator</a></div>
+      <div class="resource-item">💰 <a href="#">Shopify profit calculator</a></div>
+    </div>
+  </div>
+
+  <!-- PRIVACY NOTE + METRICS -->
+  <div class="privacy-note">
+    <span>🔒 Privacy: events may be counted anonymously for product improvement. No credentials collected.</span>
+    <i>opt-out always available</i>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- METRICS (privacy-friendly) ----------
+    window.ORGANISM_METRICS_ENDPOINT = window.ORGANISM_METRICS_ENDPOINT || ''; // leave empty unless configured
+    function reportEvent(name, payload = {}) {
+      const endpoint = window.ORGANISM_METRICS_ENDPOINT;
+      if (!endpoint || typeof endpoint !== 'string' || endpoint.trim() === '') {
+        return; // not configured – no-op
+      }
+      try {
+        fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event: name, ...payload, ts: Date.now() }),
+          keepalive: true
+        }).catch(() => {});
+      } catch (e) { /* silent */ }
+    }
+
+    // ---------- DOM elements ----------
+    const inputA = document.getElementById('inputA');
+    const inputB = document.getElementById('inputB');
+    const diffBtn = document.getElementById('diffBtn');
+    const swapBtn = document.getElementById('swapBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const diffView = document.getElementById('diffView');
+    const statsLabel = document.getElementById('statsLabel');
+    const sampleAbtn = document.getElementById('sampleAbtn');
+    const sampleBbtn = document.getElementById('sampleBbtn');
+
+    // ---------- sample data ----------
+    const sampleA = `{"products":[{"id":1,"title":"Etsy SEO guide","price":9.99},{"id":2,"title":"Amazon FBA calc","price":4.99}]}`;
+    const sampleB = `{"products":[{"id":1,"title":"Etsy SEO guide","price":12.99},{"id":2,"title":"Amazon FBA calc","price":4.99},{"id":3,"title":"Shopify profit calculator","price":0}]}`;
+
+    // ---------- helpers ----------
+    function parseInput(text) {
+      if (!text.trim()) return null;
+      // try JSON first
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        // try CSV -> convert to array of objects (simple parser)
+        try {
+          const lines = text.trim().split(/\r?\n/).filter(l => l.trim() !== '');
+          if (lines.length < 2) throw new Error('not enough CSV');
+          const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+          const rows = lines.slice(1).map(line => {
+            const values = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+            const obj = {};
+            headers.forEach((h, i) => { obj[h] = values[i] !== undefined ? values[i] : ''; });
+            return obj;
+          });
+          return rows; // array of objects
+        } catch (csvErr) {
+          return null;
+        }
+      }
+    }
+
+    // normalize for diff: convert to stable string lines
+    function toDiffLines(parsed) {
+      if (parsed === null) return [];
+      if (Array.isArray(parsed)) {
+        // array of objects or primitives
+        return parsed.map(item => JSON.stringify(item));
+      } else if (typeof parsed === 'object') {
+        // object: split into key-value lines (sorted keys)
+        const lines = [];
+        Object.keys(parsed).sort().forEach(k => {
+          lines.push(JSON.stringify({ [k]: parsed[k] }));
+        });
+        return lines;
+      }
+      return [JSON.stringify(parsed)];
+    }
+
+    // perform diff and render
+    function runDiff() {
+      const textA = inputA.value;
+      const textB = inputB.value;
+      const parsedA = parseInput(textA);
+      const parsedB = parseInput(textB);
+
+      if (parsedA === null && parsedB === null) {
+        diffView.innerHTML = '<span class="diff-unchanged">⚠️ Both inputs are empty or unparsable.</span>';
+        statsLabel.textContent = 'invalid input';
+        reportEvent('diff_invalid', { reason: 'both_unparsable' });
+        return;
+      }
+      if (parsedA === null) {
+        diffView.innerHTML = '<span class="diff-removed">❌ Data A is not valid CSV/JSON.</span>';
+        statsLabel.textContent = 'A invalid';
+        reportEvent('diff_invalid', { side: 'A' });
+        return;
+      }
+      if (parsedB === null) {
+        diffView.innerHTML = '<span class="diff-removed">❌ Data B is not valid CSV/JSON.</span>';
+        statsLabel.textContent = 'B invalid';
+        reportEvent('diff_invalid', { side: 'B' });
+        return;
+      }
+
+      const linesA = toDiffLines(parsedA);
+      const linesB = toDiffLines(parsedB);
+
+      // simple LCS-ish diff (line based, order-sensitive)
+      const setA = new Map();
+      linesA.forEach((l, idx) => {
+        if (!setA.has(l)) setA.set(l, []);
+        setA.get(l).push(idx);
+      });
+      const setB = new Map();
+      linesB.forEach((l, idx) => {
+        if (!setB.has(l)) setB.set(l, []);
+        setB.get(l).push(idx);
+      });
+
+      // mark added/removed
+      const output = [];
+      let added = 0, removed = 0, unchanged = 0;
+
+      // process A lines (removed if not in B)
+      linesA.forEach((line, i) => {
+        if (setB.has(line) && setB.get(line).length > 0) {
+          // consume one occurrence from B
+          const arr = setB.get(line);
+          arr.shift();
+          if (arr.length === 0) setB.delete(line);
+          output.push({ type: 'unchanged', text: line });
+          unchanged++;
+        } else {
+          output.push({ type: 'removed', text: line });
+          removed++;
+        }
+      });
+
+      // remaining B lines are added
+      linesB.forEach((line, i) => {
+        // check if still in setB (unconsumed)
+        if (setB.has(line) && setB.get(line).length > 0) {
+          const arr = setB.get(line);
+          arr.shift();
+          if (arr.length === 0) setB.delete(line);
+          output.push({ type: 'added', text: line });
+          added++;
+        }
+      });
+
+      // render
+      let html = '';
+      output.forEach(entry => {
+        const cls = entry.type === 'added' ? 'diff-added' : (entry.type === 'removed' ? 'diff-removed' : 'diff-unchanged');
+        const prefix = entry.type === 'added' ? '➕ ' : (entry.type === 'removed' ? '➖ ' : '  ');
+        html += `<span class="diff-line ${cls}">${prefix}${escapeHtml(entry.text)}</span>`;
+      });
+      diffView.innerHTML = html || '<span class="diff-unchanged">✅ No differences found.</span>';
+      statsLabel.textContent = `${added} added · ${removed} removed · ${unchanged} unchanged`;
+      reportEvent('diff_run', { added, removed, unchanged });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        return '&#039;';
+      });
+    }
+
+    // ---------- events ----------
+    diffBtn.addEventListener('click', runDiff);
+
+    swapBtn.addEventListener('click', () => {
+      const tmp = inputA.value;
+      inputA.value = inputB.value;
+      inputB.value = tmp;
+      reportEvent('swap_clicked');
+    });
+
+    clearBtn.addEventListener('click', () => {
+      inputA.value = '';
+      inputB.value = '';
+      diffView.innerHTML = 'Press "Compare & Diff" to see differences.';
+      statsLabel.textContent = 'cleared';
+      reportEvent('clear_clicked');
+    });
+
+    sampleAbtn.addEventListener('click', () => {
+      inputA.value = sampleA;
+      reportEvent('sample_loaded', { side: 'A' });
+    });
+    sampleBbtn.addEventListener('click', () => {
+      inputB.value = sampleB;
+      reportEvent('sample_loaded', { side: 'B' });
+    });
+
+    // initial diff on load? show sample diff
+    window.addEventListener('load', () => {
+      // prefill samples for demo
+      inputA.value = sampleA;
+      inputB.value = sampleB;
+      runDiff();
+      reportEvent('page_view', { tool: 'csv_json_diff' });
+    });
+
+    // expose reportEvent globally (already defined)
+    window.reportEvent = reportEvent;
+  })();
+</script>
+
+<section data-organism-discovery="hub" style="margin:32px auto 20px;max-width:1040px;padding:16px;border-top:1px solid #d9e2ec;color:#475569;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <strong style="display:block;color:#0f172a;margin-bottom:6px">More free browser tools</strong>
+  <p style="margin:0 0 8px">This page is part of an autonomous micro-tool network. Explore the live tool directory and related utilities.</p>
+  <p style="margin:0"><a href="https://kingms888.github.io/do-digital-organism-index/" style="color:#0f766e;font-weight:700">Open the tool directory</a> </p>
+</section>
+</body>
+</html>
